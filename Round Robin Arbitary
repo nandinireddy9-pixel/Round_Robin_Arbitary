@@ -1,0 +1,178 @@
+module round_robin_arbiter_5 (
+    input wire clk,
+    input wire rst_n,
+    input wire [4:0] request,
+    output reg [4:0] grant
+);
+
+    reg [2:0] priority;  // Need 3 bits to index 5 inputs (0 to 4)
+
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            grant <= 5'b00000;
+            priority <= 3'b000;
+        end else begin
+            case (priority)
+                3'd0: begin
+                    if (request[0]) begin
+                        grant <= 5'b00001;
+                        priority <= 3'd1;
+                    end else if (request[1]) begin
+                        grant <= 5'b00010;
+                        priority <= 3'd2;
+                    end else if (request[2]) begin
+                        grant <= 5'b00100;
+                        priority <= 3'd3;
+                    end else if (request[3]) begin
+                        grant <= 5'b01000;
+                        priority <= 3'd4;
+                    end else if (request[4]) begin
+                        grant <= 5'b10000;
+                        priority <= 3'd0;
+                    end else begin
+                        grant <= 5'b00000;
+                    end
+                end
+                3'd1: begin
+                    if (request[1]) begin
+                        grant <= 5'b00010;
+                        priority <= 3'd2;
+                    end else if (request[2]) begin
+                        grant <= 5'b00100;
+                        priority <= 3'd3;
+                    end else if (request[3]) begin
+                        grant <= 5'b01000;
+                        priority <= 3'd4;
+                    end else if (request[4]) begin
+                        grant <= 5'b10000;
+                        priority <= 3'd0;
+                    end else if (request[0]) begin
+                        grant <= 5'b00001;
+                        priority <= 3'd1;
+                    end else begin
+                        grant <= 5'b00000;
+                    end
+                end
+                3'd2: begin
+                    if (request[2]) begin
+                        grant <= 5'b00100;
+                        priority <= 3'd3;
+                    end else if (request[3]) begin
+                        grant <= 5'b01000;
+                        priority <= 3'd4;
+                    end else if (request[4]) begin
+                        grant <= 5'b10000;
+                        priority <= 3'd0;
+                    end else if (request[0]) begin
+                        grant <= 5'b00001;
+                        priority <= 3'd1;
+                    end else if (request[1]) begin
+                        grant <= 5'b00010;
+                        priority <= 3'd2;
+                    end else begin
+                        grant <= 5'b00000;
+                    end
+                end
+                3'd3: begin
+                    if (request[3]) begin
+                        grant <= 5'b01000;
+                        priority <= 3'd4;
+                    end else if (request[4]) begin
+                        grant <= 5'b10000;
+                        priority <= 3'd0;
+                    end else if (request[0]) begin
+                        grant <= 5'b00001;
+                        priority <= 3'd1;
+                    end else if (request[1]) begin
+                        grant <= 5'b00010;
+                        priority <= 3'd2;
+                    end else if (request[2]) begin
+                        grant <= 5'b00100;
+                        priority <= 3'd3;
+                    end else begin
+                        grant <= 5'b00000;
+                    end
+                end
+                3'd4: begin
+                    if (request[4]) begin
+                        grant <= 5'b10000;
+                        priority <= 3'd0;
+                    end else if (request[0]) begin
+                        grant <= 5'b00001;
+                        priority <= 3'd1;
+                    end else if (request[1]) begin
+                        grant <= 5'b00010;
+                        priority <= 3'd2;
+                    end else if (request[2]) begin
+                        grant <= 5'b00100;
+                        priority <= 3'd3;
+                    end else if (request[3]) begin
+                        grant <= 5'b01000;
+                        priority <= 3'd4;
+                    end else begin
+                        grant <= 5'b00000;
+                    end
+                end
+                default: begin
+                    grant <= 5'b00000;
+                    priority <= 3'd0;
+                end
+            endcase
+        end
+    end
+
+endmodule
+
+
+
+TEST BENCH:
+
+
+module tb_round_robin_arbiter_5;
+
+    reg clk;
+    reg rst_n;
+    reg [4:0] request;
+    wire [4:0] grant;
+
+    // Instantiate the DUT
+    round_robin_arbiter_5 uut (
+        .clk(clk),
+        .rst_n(rst_n),
+        .request(request),
+        .grant(grant)
+    );
+
+     
+    always #5 clk = ~clk;
+    initial begin
+        $display("Starting Round-Robin Arbiter 5-input Testbench...");
+        $dumpfile("arbiter.vcd");   // For waveform viewing
+        $dumpvars(0, tb_round_robin_arbiter_5);
+        clk = 0;
+        rst_n = 0;
+        request = 5'b00000;
+        #12;
+        rst_n = 1;
+        #10;
+        request = 5'b00001;   
+        #10;
+        request = 5'b00010;   
+        #10;
+        request = 5'b00100;   
+        #10;
+        request = 5'b01000;   
+        #10;
+        request = 5'b10000;   
+        #10;
+        request = 5'b10101;   
+        #50;
+        request = 5'b11111;
+        #100;
+        request = 5'b00000;
+        #20;
+        $display("Test complete.");
+        $finish;
+    end
+
+endmodule
